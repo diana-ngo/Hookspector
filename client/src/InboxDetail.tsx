@@ -66,7 +66,15 @@ export default function InboxDetail() {
         <>
           <InboxEndpoint key={inbox.url} url={inbox.url} />
           <section aria-labelledby="inbox-requests-title">
-            <h2 id="inbox-requests-title">Requests</h2>
+            <header>
+              <div>
+                <h2 id="inbox-requests-title">Requests</h2>
+                <p>0 requests</p>
+              </div>
+              <button className="secondary-button" type="button" disabled>
+                Refresh
+              </button>
+            </header>
           </section>
         </>
       )}
