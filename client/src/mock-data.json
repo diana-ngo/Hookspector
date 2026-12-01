@@ -12,5 +12,26 @@
       "url": "https://hookspector.example/capture/b61d40",
       "createdAt": "2026-11-23T22:01:00Z"
     }
-  ]
+  ],
+  "requestsByInboxId": {
+    "a3f927": [
+      {
+        "id": "req_456",
+        "method": "POST",
+        "path": "/capture/a3f927",
+        "contentType": "application/json",
+        "size": 29,
+        "timestamp": "2026-11-23T22:02:00Z"
+      },
+      {
+        "id": "req_789",
+        "method": "GET",
+        "path": "/capture/a3f927",
+        "contentType": null,
+        "size": 0,
+        "timestamp": "2026-11-23T22:01:00Z"
+      }
+    ],
+    "b61d40": []
+  }
 }

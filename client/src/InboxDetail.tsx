@@ -3,26 +3,10 @@ import { Link, useLoaderData } from 'react-router';
 import type { RequestSummary } from './inboxApi';
 import { inboxLabel } from './inboxLabel';
 import type { loadInbox } from './inboxRoutes';
+import mockData from './mock-data.json';
 import { formatRelativeTime, formatSize } from './requestFormatting';
 
-const sampleRequests: RequestSummary[] = [
-  {
-    id: 'req_456',
-    method: 'POST',
-    path: '/capture/a3f927',
-    contentType: 'application/json',
-    size: 29,
-    timestamp: '2026-11-23T22:02:00Z',
-  },
-  {
-    id: 'req_789',
-    method: 'GET',
-    path: '/capture/a3f927',
-    contentType: null,
-    size: 0,
-    timestamp: '2026-11-23T22:01:00Z',
-  },
-];
+const sampleRequests: RequestSummary[] = mockData.requestsByInboxId.a3f927;
 
 function InboxEndpoint({ url }: { url: string }) {
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copying' | 'copied' | 'error'>('idle');
