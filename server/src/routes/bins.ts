@@ -1,12 +1,18 @@
 import express from 'express';
+import type { RequestHandler } from 'express';
 import pg from 'pg';
 import { createBin } from '../db/bins.ts';
 import { buildBinUrl } from '../utils/binUrl.ts';
 
 const binRouter = express.Router();
 
-binRouter.post('/bins', async (req, res) => {
-  const binName = req.body.binName;
+// What the client *might* send. `unknown` because nothing is validated yet;
+// `| undefined` because there's no body at all without a JSON Content-Type.
+type CreateBinBody = { binName?: unknown } | undefined;
+
+const createBinHandler: RequestHandler<Record<string, never>, unknown, CreateBinBody> = async (req, res) => {
+  const binName = req.body?.binName;
+
   if (typeof binName !== 'string' || binName.trim().length < 1) {
     res.status(400).json({ message: 'Bin name should be a string of length at least 1' });
     return;
@@ -30,6 +36,8 @@ binRouter.post('/bins', async (req, res) => {
     console.error('Failed to create bin', error);
     res.status(500).json({ message: 'Failed to create bin' });
   }
-});
+};
+
+binRouter.post('/bins', createBinHandler);
 
 export default binRouter;
