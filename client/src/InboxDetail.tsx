@@ -3,6 +3,7 @@ import { Link, useLoaderData } from 'react-router';
 import type { RequestSummary } from './inboxApi';
 import { inboxLabel } from './inboxLabel';
 import type { loadInbox } from './inboxRoutes';
+import { formatRelativeTime, formatSize } from './requestFormatting';
 
 const sampleRequests: RequestSummary[] = [
   {
@@ -72,6 +73,7 @@ function InboxEndpoint({ url }: { url: string }) {
 
 export default function InboxDetail() {
   const { inbox, error } = useLoaderData<typeof loadInbox>();
+  const [now] = useState(Date.now);
   const requestCount = sampleRequests.length;
 
   return (
@@ -110,11 +112,15 @@ export default function InboxDetail() {
                 </thead>
                 <tbody>
                   {sampleRequests.map((request) => (
-                    <tr key={request.id}>
+                    <tr key={request.id} title={request.timestamp}>
                       <td>{request.method}</td>
                       <td>{request.contentType ?? '—'}</td>
-                      <td>{request.size}</td>
-                      <td>{request.timestamp}</td>
+                      <td>{formatSize(request.size)}</td>
+                      <td>
+                        <time dateTime={request.timestamp}>
+                          {formatRelativeTime(request.timestamp, now)}
+                        </time>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
