@@ -65,9 +65,9 @@ export default function InboxDetail() {
       {inbox && (
         <>
           <InboxEndpoint key={inbox.url} url={inbox.url} />
-          <section aria-labelledby="inbox-requests-title">
-            <header>
-              <div>
+          <section className="inbox-requests" aria-labelledby="inbox-requests-title">
+            <header className="inbox-requests-header">
+              <div className="inbox-requests-summary">
                 <h2 id="inbox-requests-title">Requests</h2>
                 <p>0 requests</p>
               </div>
@@ -75,8 +75,10 @@ export default function InboxDetail() {
                 Refresh
               </button>
             </header>
-            <div>
-              <p>No requests yet</p>
+            <div className="inbox-requests-empty">
+              <p>
+                <strong>No requests yet</strong>
+              </p>
               <p>Send a request to the capture URL, then click Refresh.</p>
             </div>
           </section>
