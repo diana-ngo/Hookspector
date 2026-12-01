@@ -1,12 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useLoaderData } from 'react-router';
-import type { RequestSummary } from './inboxApi';
 import { inboxLabel } from './inboxLabel';
 import type { loadInbox } from './inboxRoutes';
-import mockData from './mock-data.json';
 import { formatRelativeTime, formatSize } from './requestFormatting';
-
-const sampleRequests: RequestSummary[] = mockData.requestsByInboxId.a3f927;
 
 function InboxEndpoint({ url }: { url: string }) {
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copying' | 'copied' | 'error'>('idle');
@@ -56,9 +52,8 @@ function InboxEndpoint({ url }: { url: string }) {
 }
 
 export default function InboxDetail() {
-  const { inbox, error } = useLoaderData<typeof loadInbox>();
-  const [now] = useState(Date.now);
-  const requestCount = sampleRequests.length;
+  const { inbox, error, history, historyError } = useLoaderData<typeof loadInbox>();
+  const requestCount = history?.data.length;
 
   return (
     <>
@@ -76,15 +71,19 @@ export default function InboxDetail() {
             <header className="inbox-requests-header">
               <div className="inbox-requests-summary">
                 <h2 id="inbox-requests-title">Requests</h2>
-                <p>
-                  {requestCount} {requestCount === 1 ? 'request' : 'requests'}
-                </p>
+                {requestCount !== undefined && (
+                  <p>
+                    {requestCount} {requestCount === 1 ? 'request' : 'requests'}
+                  </p>
+                )}
               </div>
               <button className="secondary-button" type="button" disabled>
                 Refresh
               </button>
             </header>
-            {requestCount > 0 ? (
+            {historyError ? (
+              <p role="alert">{historyError}</p>
+            ) : history && history.data.length > 0 ? (
               <div
                 className="inbox-requests-scroll"
                 role="region"
@@ -101,14 +100,14 @@ export default function InboxDetail() {
                     </tr>
                   </thead>
                   <tbody>
-                    {sampleRequests.map((request) => (
+                    {history.data.map((request) => (
                       <tr key={request.id} title={request.timestamp}>
                         <td>{request.method}</td>
                         <td>{request.contentType ?? '—'}</td>
                         <td>{formatSize(request.size)}</td>
                         <td>
                           <time dateTime={request.timestamp}>
-                            {formatRelativeTime(request.timestamp, now)}
+                            {formatRelativeTime(request.timestamp, history.loadedAt)}
                           </time>
                         </td>
                       </tr>
