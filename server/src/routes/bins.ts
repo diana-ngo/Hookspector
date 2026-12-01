@@ -1,7 +1,7 @@
 import express from 'express';
 import type { RequestHandler } from 'express';
 import pg from 'pg';
-import { createBin } from '../db/bins.ts';
+import { createBin, getBinById } from '../db/bins.ts';
 import { buildBinUrl } from '../utils/binUrl.ts';
 
 const binRouter = express.Router();
@@ -38,6 +38,36 @@ const createBinHandler: RequestHandler<Record<string, never>, unknown, CreateBin
   }
 };
 
+const getBinDetailsHandler: RequestHandler<{ id: string }, unknown> = async (req, res) => {
+  const binId = req.params.id;
+
+  try {
+    const bin = await getBinById(binId);
+
+    if (!bin) {
+      res.status(404).json({ message: 'Bin not found' });
+      return;
+    }
+
+    res.status(200).json({ 
+      id: bin.id, 
+      name: bin.name, 
+      url: buildBinUrl(bin.id), 
+      createdAt: bin.created_at 
+    });
+  } catch(error) {
+    // Malformed bin id was sent
+    if (error instanceof pg.DatabaseError && error.code === '22P02') {
+      res.status(404).json({ message: 'Bin not found' });
+      return;
+    }
+
+    console.error('Failed to get bin details', error);
+    res.status(500).json({ message: 'Failed to get bin details' });
+  }
+};
+
 binRouter.post('/bins', createBinHandler);
+binRouter.get('/bins/:id', getBinDetailsHandler);
 
 export default binRouter;

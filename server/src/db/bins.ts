@@ -18,3 +18,16 @@ export async function createBin(name: string): Promise<Bin> {
   if (!bin) throw new Error('Insert into bins returned no row');
   return bin;
 }
+
+export async function getBinById(id: string): Promise<Bin | null> {
+  const result = await pool.query<Bin>(
+    `SELECT 
+      id, 
+      name, 
+      created_at 
+    FROM bins
+    WHERE id = $1`, [id]
+  );
+
+  return result.rows[0] ?? null;
+}
