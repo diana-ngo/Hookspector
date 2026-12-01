@@ -17,5 +17,6 @@ export type RequestSummary = {
 export interface InboxApi {
   listInboxes(): Promise<{ data: Inbox[] }>;
   getInbox(id: string): Promise<Inbox | null>;
+  listRequests(inboxId: string): Promise<{ data: RequestSummary[] } | null>;
   createInbox(name: string): Promise<{ id: string }>;
 }
