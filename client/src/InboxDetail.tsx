@@ -98,7 +98,28 @@ export default function InboxDetail() {
                 Refresh
               </button>
             </header>
-            {requestCount === 0 && (
+            {requestCount > 0 ? (
+              <table aria-labelledby="inbox-requests-title">
+                <thead>
+                  <tr>
+                    <th scope="col">Method</th>
+                    <th scope="col">Content type</th>
+                    <th scope="col">Size</th>
+                    <th scope="col">Received</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sampleRequests.map((request) => (
+                    <tr key={request.id}>
+                      <td>{request.method}</td>
+                      <td>{request.contentType ?? '—'}</td>
+                      <td>{request.size}</td>
+                      <td>{request.timestamp}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : (
               <div className="inbox-requests-empty">
                 <p>
                   <strong>No requests yet</strong>
