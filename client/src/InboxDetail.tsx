@@ -1,7 +1,27 @@
 import { useEffect, useState } from 'react';
 import { Link, useLoaderData } from 'react-router';
+import type { RequestSummary } from './inboxApi';
 import { inboxLabel } from './inboxLabel';
 import type { loadInbox } from './inboxRoutes';
+
+const sampleRequests: RequestSummary[] = [
+  {
+    id: 'req_456',
+    method: 'POST',
+    path: '/capture/a3f927',
+    contentType: 'application/json',
+    size: 29,
+    timestamp: '2026-11-23T22:02:00Z',
+  },
+  {
+    id: 'req_789',
+    method: 'GET',
+    path: '/capture/a3f927',
+    contentType: null,
+    size: 0,
+    timestamp: '2026-11-23T22:01:00Z',
+  },
+];
 
 function InboxEndpoint({ url }: { url: string }) {
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copying' | 'copied' | 'error'>('idle');
@@ -52,6 +72,7 @@ function InboxEndpoint({ url }: { url: string }) {
 
 export default function InboxDetail() {
   const { inbox, error } = useLoaderData<typeof loadInbox>();
+  const requestCount = sampleRequests.length;
 
   return (
     <>
@@ -69,18 +90,22 @@ export default function InboxDetail() {
             <header className="inbox-requests-header">
               <div className="inbox-requests-summary">
                 <h2 id="inbox-requests-title">Requests</h2>
-                <p>0 requests</p>
+                <p>
+                  {requestCount} {requestCount === 1 ? 'request' : 'requests'}
+                </p>
               </div>
               <button className="secondary-button" type="button" disabled>
                 Refresh
               </button>
             </header>
-            <div className="inbox-requests-empty">
-              <p>
-                <strong>No requests yet</strong>
-              </p>
-              <p>Send a request to the capture URL, then click Refresh.</p>
-            </div>
+            {requestCount === 0 && (
+              <div className="inbox-requests-empty">
+                <p>
+                  <strong>No requests yet</strong>
+                </p>
+                <p>Send a request to the capture URL, then click Refresh.</p>
+              </div>
+            )}
           </section>
         </>
       )}

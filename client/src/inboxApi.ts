@@ -5,6 +5,15 @@ export type Inbox = {
   createdAt: string;
 };
 
+export type RequestSummary = {
+  id: string;
+  method: string;
+  path: string;
+  contentType: string | null;
+  size: number;
+  timestamp: string;
+};
+
 export interface InboxApi {
   listInboxes(): Promise<{ data: Inbox[] }>;
   getInbox(id: string): Promise<Inbox | null>;
