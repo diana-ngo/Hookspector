@@ -150,7 +150,8 @@ body {
 }
 
 .inbox-requests-header,
-.inbox-requests-summary {
+.inbox-requests-summary,
+.inbox-requests-actions {
   display: flex;
   align-items: center;
 }
@@ -161,12 +162,14 @@ body {
   margin-bottom: 16px;
 }
 
-.inbox-requests-summary {
+.inbox-requests-summary,
+.inbox-requests-actions {
   gap: 12px;
 }
 
 .inbox-requests-summary h2,
 .inbox-requests-summary p,
+.inbox-requests-actions p,
 .inbox-requests-empty p {
   margin: 0;
 }
@@ -176,9 +179,14 @@ body {
 }
 
 .inbox-requests-summary p,
+.inbox-requests-actions p,
 .inbox-requests-header button:disabled,
 .inbox-requests-empty {
   color: var(--muted-text-color);
+}
+
+.inbox-requests-actions p {
+  font-size: 0.875rem;
 }
 
 .inbox-requests-empty {

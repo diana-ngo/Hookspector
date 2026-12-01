@@ -1,6 +1,11 @@
 import type { LoaderFunctionArgs } from 'react-router';
 import { mockInboxApi } from './mockInboxApi';
 
+export async function loadRequestHistory(inboxId: string) {
+  const requests = await mockInboxApi.listRequests(inboxId);
+  return requests && { data: requests.data, loadedAt: Date.now() };
+}
+
 export async function loadInbox({ params }: LoaderFunctionArgs) {
   const inboxId = params.inboxId;
   if (!inboxId) return { inbox: null };
@@ -10,10 +15,10 @@ export async function loadInbox({ params }: LoaderFunctionArgs) {
     if (!inbox) return { inbox: null };
 
     try {
-      const requests = await mockInboxApi.listRequests(inboxId);
-      if (!requests) return { inbox: null };
+      const history = await loadRequestHistory(inboxId);
+      if (!history) return { inbox: null };
 
-      return { inbox, history: { data: requests.data, loadedAt: Date.now() } };
+      return { inbox, history };
     } catch {
       return { inbox, historyError: 'Could not load request history.' };
     }
