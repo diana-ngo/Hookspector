@@ -62,7 +62,14 @@ export default function InboxDetail() {
         All inboxes
       </Link>
       <h1>{inbox ? inboxLabel(inbox) : (error ?? 'Inbox not found')}</h1>
-      {inbox && <InboxEndpoint key={inbox.url} url={inbox.url} />}
+      {inbox && (
+        <>
+          <InboxEndpoint key={inbox.url} url={inbox.url} />
+          <section aria-labelledby="inbox-requests-title">
+            <h2 id="inbox-requests-title">Requests</h2>
+          </section>
+        </>
+      )}
     </>
   );
 }
