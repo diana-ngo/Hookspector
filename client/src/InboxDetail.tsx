@@ -101,30 +101,37 @@ export default function InboxDetail() {
               </button>
             </header>
             {requestCount > 0 ? (
-              <table aria-labelledby="inbox-requests-title">
-                <thead>
-                  <tr>
-                    <th scope="col">Method</th>
-                    <th scope="col">Content type</th>
-                    <th scope="col">Size</th>
-                    <th scope="col">Received</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {sampleRequests.map((request) => (
-                    <tr key={request.id} title={request.timestamp}>
-                      <td>{request.method}</td>
-                      <td>{request.contentType ?? '—'}</td>
-                      <td>{formatSize(request.size)}</td>
-                      <td>
-                        <time dateTime={request.timestamp}>
-                          {formatRelativeTime(request.timestamp, now)}
-                        </time>
-                      </td>
+              <div
+                className="inbox-requests-scroll"
+                role="region"
+                aria-label="Request history"
+                tabIndex={0}
+              >
+                <table className="inbox-requests-table" aria-labelledby="inbox-requests-title">
+                  <thead>
+                    <tr>
+                      <th scope="col">Method</th>
+                      <th scope="col">Content type</th>
+                      <th scope="col">Size</th>
+                      <th scope="col">Received</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {sampleRequests.map((request) => (
+                      <tr key={request.id} title={request.timestamp}>
+                        <td>{request.method}</td>
+                        <td>{request.contentType ?? '—'}</td>
+                        <td>{formatSize(request.size)}</td>
+                        <td>
+                          <time dateTime={request.timestamp}>
+                            {formatRelativeTime(request.timestamp, now)}
+                          </time>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             ) : (
               <div className="inbox-requests-empty">
                 <p>

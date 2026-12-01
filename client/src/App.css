@@ -199,6 +199,22 @@ body {
   font-size: 1.125rem;
 }
 
+.inbox-requests-scroll {
+  max-height: min(24rem, 40vh);
+  overflow: auto;
+}
+
+.inbox-requests-scroll:focus-visible {
+  outline: 2px solid var(--button-background);
+  outline-offset: 2px;
+}
+
+.inbox-requests-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--panel-background);
+}
+
 .dashboard-header {
   display: flex;
   align-items: center;
@@ -290,27 +306,39 @@ body {
 }
 
 .inbox-table {
-  width: 100%;
   margin-top: 28px;
+}
+
+.inbox-table,
+.inbox-requests-scroll {
   border: 1px solid var(--divider-color);
   border-radius: 10px;
-  border-spacing: 0;
   background: var(--panel-background);
+}
+
+.inbox-table,
+.inbox-requests-table {
+  width: 100%;
+  border-spacing: 0;
   text-align: left;
   overflow-wrap: anywhere;
 }
 
 .inbox-table th,
-.inbox-table td {
+.inbox-table td,
+.inbox-requests-table th,
+.inbox-requests-table td {
   padding: 14px 20px;
 }
 
-.inbox-table thead {
+.inbox-table thead,
+.inbox-requests-table thead {
   color: var(--muted-text-color);
 }
 
 .inbox-table tbody th,
-.inbox-table tbody td {
+.inbox-table tbody td,
+.inbox-requests-table tbody td {
   border-top: 1px solid var(--divider-color);
 }
 
