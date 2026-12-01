@@ -75,6 +75,10 @@ export default function InboxDetail() {
                 Refresh
               </button>
             </header>
+            <div>
+              <p>No requests yet</p>
+              <p>Send a request to the capture URL, then click Refresh.</p>
+            </div>
           </section>
         </>
       )}
