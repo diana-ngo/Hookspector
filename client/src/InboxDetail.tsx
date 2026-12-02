@@ -65,15 +65,21 @@ function InboxRequests({
   historyError: string | undefined;
 }) {
   const [refreshedHistory, setRefreshedHistory] = useState<RequestHistory>();
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const history = refreshedHistory ?? initialHistory;
   const requestCount = history?.data.length;
 
   async function refreshHistory() {
+    if (isRefreshing) return;
+
+    setIsRefreshing(true);
     try {
       const updated = await loadRequestHistory(inboxId);
       if (updated) setRefreshedHistory(updated);
     } catch {
       // Keep the last successful history visible if the read fails.
+    } finally {
+      setIsRefreshing(false);
     }
   }
 
@@ -100,10 +106,10 @@ function InboxRequests({
           <button
             className="secondary-button"
             type="button"
-            disabled={!history}
+            disabled={!history || isRefreshing}
             onClick={() => void refreshHistory()}
           >
-            Refresh
+            {isRefreshing ? 'Refreshing…' : 'Refresh'}
           </button>
         </div>
       </header>
