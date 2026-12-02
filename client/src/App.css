@@ -145,6 +145,96 @@ body {
   color: #ffb4b4;
 }
 
+.inbox-requests {
+  margin-top: 24px;
+}
+
+.inbox-requests-header,
+.inbox-requests-summary,
+.inbox-requests-actions,
+.inbox-requests-retry {
+  display: flex;
+  align-items: center;
+}
+
+.inbox-requests-header {
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.inbox-requests-summary,
+.inbox-requests-actions,
+.inbox-requests-retry {
+  gap: 12px;
+}
+
+.inbox-requests-summary h2,
+.inbox-requests-summary p,
+.inbox-requests-actions p,
+.inbox-requests-empty p {
+  margin: 0;
+}
+
+.inbox-requests-summary h2 {
+  font-size: 1.25rem;
+}
+
+.inbox-requests-summary p,
+.inbox-requests-actions p,
+.inbox-requests-header button:disabled,
+.inbox-requests-retry button:disabled,
+.inbox-requests-empty {
+  color: var(--muted-text-color);
+}
+
+.inbox-requests-actions p {
+  font-size: 0.875rem;
+}
+
+.inbox-requests-error {
+  margin: 0 0 12px;
+  color: #ffb4b4;
+}
+
+.inbox-requests-retry .inbox-requests-error {
+  margin: 0;
+}
+
+.inbox-requests-empty {
+  box-sizing: border-box;
+  display: grid;
+  place-content: center;
+  gap: 8px;
+  min-height: 184px;
+  padding: 24px;
+  border: 1px solid var(--divider-color);
+  border-radius: 10px;
+  background: var(--panel-background);
+  text-align: center;
+}
+
+.inbox-requests-empty strong {
+  color: var(--text-color);
+  font-size: 1.125rem;
+}
+
+.inbox-requests-scroll {
+  max-height: min(24rem, 40vh);
+  overflow: auto;
+}
+
+.inbox-requests-scroll:focus-visible {
+  outline: 2px solid var(--button-background);
+  outline-offset: 2px;
+}
+
+.inbox-requests-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--panel-background);
+}
+
 .dashboard-header {
   display: flex;
   align-items: center;
@@ -236,27 +326,39 @@ body {
 }
 
 .inbox-table {
-  width: 100%;
   margin-top: 28px;
+}
+
+.inbox-table,
+.inbox-requests-scroll {
   border: 1px solid var(--divider-color);
   border-radius: 10px;
-  border-spacing: 0;
   background: var(--panel-background);
+}
+
+.inbox-table,
+.inbox-requests-table {
+  width: 100%;
+  border-spacing: 0;
   text-align: left;
   overflow-wrap: anywhere;
 }
 
 .inbox-table th,
-.inbox-table td {
+.inbox-table td,
+.inbox-requests-table th,
+.inbox-requests-table td {
   padding: 14px 20px;
 }
 
-.inbox-table thead {
+.inbox-table thead,
+.inbox-requests-table thead {
   color: var(--muted-text-color);
 }
 
 .inbox-table tbody th,
-.inbox-table tbody td {
+.inbox-table tbody td,
+.inbox-requests-table tbody td {
   border-top: 1px solid var(--divider-color);
 }
 
