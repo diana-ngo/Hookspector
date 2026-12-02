@@ -151,7 +151,8 @@ body {
 
 .inbox-requests-header,
 .inbox-requests-summary,
-.inbox-requests-actions {
+.inbox-requests-actions,
+.inbox-requests-retry {
   display: flex;
   align-items: center;
 }
@@ -163,7 +164,8 @@ body {
 }
 
 .inbox-requests-summary,
-.inbox-requests-actions {
+.inbox-requests-actions,
+.inbox-requests-retry {
   gap: 12px;
 }
 
@@ -181,6 +183,7 @@ body {
 .inbox-requests-summary p,
 .inbox-requests-actions p,
 .inbox-requests-header button:disabled,
+.inbox-requests-retry button:disabled,
 .inbox-requests-empty {
   color: var(--muted-text-color);
 }
@@ -192,6 +195,10 @@ body {
 .inbox-requests-error {
   margin: 0 0 12px;
   color: #ffb4b4;
+}
+
+.inbox-requests-retry .inbox-requests-error {
+  margin: 0;
 }
 
 .inbox-requests-empty {

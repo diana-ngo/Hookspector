@@ -96,32 +96,44 @@ function InboxRequests({
             </p>
           )}
         </div>
-        <div className="inbox-requests-actions">
-          {history && (
+        {history && (
+          <div className="inbox-requests-actions">
             <p aria-live="polite">
               Last updated{' '}
               <time dateTime={new Date(history.loadedAt).toISOString()}>
                 {historyTime.format(history.loadedAt)}
               </time>
             </p>
-          )}
-          <button
-            className="secondary-button"
-            type="button"
-            disabled={!history || isRefreshing}
-            onClick={() => void refreshHistory()}
-          >
-            {isRefreshing ? 'Refreshing…' : 'Refresh'}
-          </button>
-        </div>
+            <button
+              className="secondary-button"
+              type="button"
+              disabled={isRefreshing}
+              onClick={() => void refreshHistory()}
+            >
+              {isRefreshing ? 'Refreshing…' : 'Refresh'}
+            </button>
+          </div>
+        )}
       </header>
-      {refreshFailed && (
+      {history && refreshFailed && (
         <p className="inbox-requests-error" role="alert">
           Could not refresh request history. Click Refresh to try again.
         </p>
       )}
-      {historyError ? (
-        <p role="alert">{historyError}</p>
+      {!history && historyError ? (
+        <div className="inbox-requests-retry">
+          <p className="inbox-requests-error" role="alert">
+            {historyError}
+          </p>
+          <button
+            className="secondary-button"
+            type="button"
+            disabled={isRefreshing}
+            onClick={() => void refreshHistory()}
+          >
+            {isRefreshing ? 'Retrying…' : 'Retry'}
+          </button>
+        </div>
       ) : history && history.data.length > 0 ? (
         <div
           className="inbox-requests-scroll"
