@@ -1,9 +1,10 @@
 import { randomUUID } from 'node:crypto';
+import pg from 'pg';
+import { getBinById } from '../db/bins.ts';
+import { CapturedRequestModel } from '../db/capturedRequests.ts';
 
-// Storage seam for the capture endpoint. Temporary in-memory implementation:
-// Bins will move to Postgres and Captured Requests to MongoDB
-// (see docs/adr/0001-mongodb-for-captured-requests.md). Swap this module's
-// internals without changing its exported functions.
+// Storage seam for the capture endpoint: Bins live in Postgres, Captured
+// Requests in MongoDB (see docs/adr/0001-mongodb-for-captured-requests.md).
 
 export interface CapturedRequestInput {
   binId: string;
@@ -19,22 +20,37 @@ export interface CapturedRequest extends CapturedRequestInput {
   id: string;
 }
 
-// Placeholder Bins until Bin creation exists (separate ticket).
-const SEED_BIN_IDS = new Set([
-  'c99c541c-df07-4adb-93a6-7a1af1249666',
-  'ef4de7f9-d28f-4837-ab05-7255dd1cd857',
-]);
-
-const capturedRequests: CapturedRequest[] = [];
+// Postgres "invalid_text_representation": the Bin ID is not a valid UUID.
+const INVALID_TEXT_REPRESENTATION = '22P02';
 
 export const binExists = async (binId: string): Promise<boolean> => {
-  return Promise.resolve(SEED_BIN_IDS.has(binId));
+  try {
+    return (await getBinById(binId)) !== null;
+  } catch (error) {
+    // A malformed Bin ID can't name a Bin; answer like any unknown Bin.
+    if (error instanceof pg.DatabaseError && error.code === INVALID_TEXT_REPRESENTATION) {
+      return false;
+    }
+    throw error;
+  }
 };
 
+// Resolves only once MongoDB has acknowledged the write.
 export const saveCapturedRequest = async (
   input: CapturedRequestInput,
 ): Promise<CapturedRequest> => {
-  const capturedRequest: CapturedRequest = { id: randomUUID(), ...input };
-  capturedRequests.push(capturedRequest);
-  return Promise.resolve(capturedRequest);
+  const id = randomUUID();
+
+  await CapturedRequestModel.create({
+    _id: id,
+    binId: input.binId,
+    method: input.method,
+    headers: input.headers.map(([name, value]) => ({ name, value })),
+    body: input.body,
+    bodySize: input.bodySize,
+    sourceIp: input.sourceIp,
+    receivedAt: input.receivedAt,
+  });
+
+  return { id, ...input };
 };
