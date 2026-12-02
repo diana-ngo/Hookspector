@@ -66,6 +66,7 @@ function InboxRequests({
 }) {
   const [refreshedHistory, setRefreshedHistory] = useState<RequestHistory>();
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [refreshFailed, setRefreshFailed] = useState(false);
   const history = refreshedHistory ?? initialHistory;
   const requestCount = history?.data.length;
 
@@ -76,8 +77,9 @@ function InboxRequests({
     try {
       const updated = await loadRequestHistory(inboxId);
       if (updated) setRefreshedHistory(updated);
+      setRefreshFailed(updated === null);
     } catch {
-      // Keep the last successful history visible if the read fails.
+      setRefreshFailed(true);
     } finally {
       setIsRefreshing(false);
     }
@@ -113,6 +115,11 @@ function InboxRequests({
           </button>
         </div>
       </header>
+      {refreshFailed && (
+        <p className="inbox-requests-error" role="alert">
+          Could not refresh request history. Click Refresh to try again.
+        </p>
+      )}
       {historyError ? (
         <p role="alert">{historyError}</p>
       ) : history && history.data.length > 0 ? (

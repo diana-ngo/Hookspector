@@ -189,6 +189,11 @@ body {
   font-size: 0.875rem;
 }
 
+.inbox-requests-error {
+  margin: 0 0 12px;
+  color: #ffb4b4;
+}
+
 .inbox-requests-empty {
   box-sizing: border-box;
   display: grid;
