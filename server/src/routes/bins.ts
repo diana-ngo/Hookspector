@@ -2,7 +2,7 @@ import express from 'express';
 import type { RequestHandler } from 'express';
 import pg from 'pg';
 import { createBin, getBins, getBinById } from '../db/bins.ts';
-import { binExists, listCapturedRequests } from '../store/captureStore.ts';
+import { binExists, getCapturedRequest, listCapturedRequests } from '../store/captureStore.ts';
 import { toBinResponse } from '../utils/binResponse.ts';
 
 const binRouter = express.Router();
@@ -89,9 +89,35 @@ const listCapturedRequestsHandler: RequestHandler<{ id: string }, unknown> = asy
   }
 };
 
+type CapturedRequestParams = { binId: string; requestId: string };
+
+const getCapturedRequestHandler: RequestHandler<CapturedRequestParams, unknown> = async (req, res) => {
+  const { binId, requestId } = req.params;
+
+  try {
+    if (!(await binExists(binId))) {
+      res.status(404).json(binNotFound);
+      return;
+    }
+
+    const request = await getCapturedRequest(binId, requestId);
+
+    if (!request) {
+      res.status(404).json({ error: { code: 'REQUEST_NOT_FOUND' }, message: 'Request not found' });
+      return;
+    }
+
+    res.status(200).json(request);
+  } catch (error) {
+    console.error('Failed to get captured request', error);
+    res.status(500).json({ message: 'Failed to get captured request' });
+  }
+};
+
 binRouter.get('/bins', getBinsHandler);
 binRouter.post('/bins', createBinHandler);
 binRouter.get('/bins/:id', getBinDetailsHandler);
 binRouter.get('/bins/:id/requests', listCapturedRequestsHandler);
+binRouter.get('/bins/:binId/requests/:requestId', getCapturedRequestHandler);
 
 export default binRouter;

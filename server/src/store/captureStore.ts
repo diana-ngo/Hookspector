@@ -3,6 +3,7 @@ import pg from 'pg';
 import { getBinById } from '../db/bins.ts';
 import { CapturedRequestModel } from '../db/capturedRequests.ts';
 import type { CapturedRequestDocument } from '../db/capturedRequests.ts';
+import { buildBinUrl } from '../utils/binUrl.ts';
 
 // Storage seam for the capture endpoint: Bins live in Postgres, Captured
 // Requests in MongoDB (see docs/adr/0001-mongodb-for-captured-requests.md).
@@ -97,4 +98,67 @@ export const listCapturedRequests = async (
     .lean<SummarySource[]>();
 
   return docs.map(toSummary);
+};
+
+// Dashboard detail view; extends the summary with headers and body.
+export interface CapturedRequestDetail extends CapturedRequestSummary {
+  url: string;
+  ip: string | null;
+  headers: Record<string, string | string[]>;
+  queryParameters: Record<string, string | string[]>;
+  body: string | null;
+  bodyEncoding: 'utf8' | 'base64' | null;
+}
+
+// Groups headers case-insensitively under the first casing seen. A header
+// sent once maps to a string, a repeated one to its values in arrival order.
+const groupHeaders = (headers: StoredHeader[]): Record<string, string | string[]> => {
+  const groups = new Map<string, { name: string; values: string[] }>();
+  for (const { name, value } of headers) {
+    const key = name.toLowerCase();
+    const group = groups.get(key);
+    if (group) group.values.push(value);
+    else groups.set(key, { name, values: [value] });
+  }
+
+  return Object.fromEntries(
+    [...groups.values()].map(({ name, values }) => [
+      name,
+      values.length === 1 ? (values[0] as string) : values,
+    ]),
+  );
+};
+
+// Fatal: any invalid byte sequence throws instead of becoming U+FFFD.
+const strictUtf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
+
+const encodeBody = (
+  body: Buffer,
+): Pick<CapturedRequestDetail, 'body' | 'bodyEncoding'> => {
+  if (body.length === 0) return { body: null, bodyEncoding: null };
+  try {
+    return { body: strictUtf8.decode(body), bodyEncoding: 'utf8' };
+  } catch {
+    return { body: body.toString('base64'), bodyEncoding: 'base64' };
+  }
+};
+
+// Matches on both IDs so a request is never found under another Bin.
+export const getCapturedRequest = async (
+  binId: string,
+  requestId: string,
+): Promise<CapturedRequestDetail | null> => {
+  // Hydrated (not lean) so `body` is cast back to a Buffer.
+  const doc = await CapturedRequestModel.findOne({ _id: requestId, binId });
+  if (!doc) return null;
+
+  return {
+    ...toSummary(doc),
+    url: buildBinUrl(binId),
+    ip: doc.sourceIp,
+    headers: groupHeaders(doc.headers),
+    // The capture URL rejects query strings, so there are never any.
+    queryParameters: {},
+    ...encodeBody(doc.body),
+  };
 };
