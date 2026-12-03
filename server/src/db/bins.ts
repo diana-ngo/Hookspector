@@ -19,6 +19,19 @@ export async function createBin(name: string): Promise<Bin> {
   return bin;
 }
 
+export async function getBins(): Promise<Bin[]> {
+  const result = await pool.query<Bin>(
+    `SELECT 
+      id, 
+      name, 
+      created_at 
+    FROM bins
+    ORDER BY created_at DESC`
+  );
+
+  return result.rows;
+}
+
 export async function getBinById(id: string): Promise<Bin | null> {
   const result = await pool.query<Bin>(
     `SELECT 

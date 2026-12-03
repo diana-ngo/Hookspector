@@ -1,7 +1,7 @@
 import express from 'express';
 import type { RequestHandler } from 'express';
 import pg from 'pg';
-import { createBin, getBinById } from '../db/bins.ts';
+import { createBin, getBins, getBinById } from '../db/bins.ts';
 import { toBinResponse } from '../utils/binResponse.ts';
 
 const binRouter = express.Router();
@@ -33,6 +33,17 @@ const createBinHandler: RequestHandler<Record<string, never>, unknown, CreateBin
   }
 };
 
+const getBinsHandler: RequestHandler<Record<string, never>, unknown> = async (_req, res) => {
+  try {
+    const bins = await getBins();
+    const binResponses = bins.map(toBinResponse);
+    res.status(200).json({ data: binResponses });
+  } catch(error) {
+    console.error('Failed to get all bins', error);
+    res.status(500).json({ message: 'Failed to get all bins' });
+  }
+};
+
 const getBinDetailsHandler: RequestHandler<{ id: string }, unknown> = async (req, res) => {
   const binId = req.params.id;
 
@@ -57,6 +68,7 @@ const getBinDetailsHandler: RequestHandler<{ id: string }, unknown> = async (req
   }
 };
 
+binRouter.get('/bins', getBinsHandler);
 binRouter.post('/bins', createBinHandler);
 binRouter.get('/bins/:id', getBinDetailsHandler);
 
