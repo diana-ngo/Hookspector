@@ -32,3 +32,10 @@ export interface InboxApi {
   getRequest(inboxId: string, requestId: string): Promise<RequestLookup>;
   createInbox(name: string): Promise<{ id: string }>;
 }
+
+export class InboxNameConflictError extends Error {
+  constructor(message = 'An inbox with that name already exists.') {
+    super(message);
+    this.name = 'InboxNameConflictError';
+  }
+}

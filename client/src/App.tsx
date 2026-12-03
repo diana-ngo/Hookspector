@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type SubmitEvent } from 'react';
 import { Link, NavLink, Outlet, useNavigate, useOutletContext } from 'react-router';
-import type { Inbox } from './inboxApi';
+import { InboxNameConflictError, type Inbox } from './inboxApi';
 import { inboxLabel } from './inboxLabel';
 import { mockInboxApi } from './mockInboxApi';
 import './App.css';
@@ -152,8 +152,12 @@ export function Dashboard() {
     try {
       const createdInbox = await mockInboxApi.createInbox(trimmedName);
       id = createdInbox.id;
-    } catch {
-      setCreateError('Could not create the inbox. Try again.');
+    } catch (error) {
+      setCreateError(
+        error instanceof InboxNameConflictError
+          ? error.message
+          : 'Could not create the inbox. Try again.',
+      );
       return;
     } finally {
       setIsCreating(false);
