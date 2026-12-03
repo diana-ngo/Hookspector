@@ -23,10 +23,12 @@ export type RequestDetail = RequestSummary & {
   bodyEncoding: 'utf8' | 'base64' | null;
 };
 
+type RequestLookup = RequestDetail | { error: { code: 'BIN_NOT_FOUND' | 'REQUEST_NOT_FOUND' } };
+
 export interface InboxApi {
   listInboxes(): Promise<{ data: Inbox[] }>;
   getInbox(id: string): Promise<Inbox | null>;
   listRequests(inboxId: string): Promise<{ data: RequestSummary[] } | null>;
-  getRequest(inboxId: string, requestId: string): Promise<RequestDetail | null>;
+  getRequest(inboxId: string, requestId: string): Promise<RequestLookup>;
   createInbox(name: string): Promise<{ id: string }>;
 }

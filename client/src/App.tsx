@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type SubmitEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type SubmitEvent } from 'react';
 import { Link, NavLink, Outlet, useNavigate, useOutletContext } from 'react-router';
 import type { Inbox } from './inboxApi';
 import { inboxLabel } from './inboxLabel';
@@ -8,7 +8,7 @@ import './App.css';
 type InboxList =
   { status: 'loading' } | { status: 'error' } | { status: 'ready'; inboxes: Inbox[] };
 
-type DashboardContext = {
+export type InboxListContext = {
   inboxList: InboxList;
   refreshInboxList: () => void;
 };
@@ -32,7 +32,7 @@ function SidebarInboxList({ inboxList }: { inboxList: InboxList }) {
   );
 }
 
-function DashboardInboxList({ inboxList, refreshInboxList }: DashboardContext) {
+function DashboardInboxList({ inboxList, refreshInboxList }: InboxListContext) {
   if (inboxList.status === 'loading') {
     return <p role="status">Loading inboxes…</p>;
   }
@@ -96,12 +96,12 @@ function App() {
     };
   }, [loadAttempt]);
 
-  function refreshInboxList() {
+  const refreshInboxList = useCallback(() => {
     setInboxList({ status: 'loading' });
     setLoadAttempt((attempt) => attempt + 1);
-  }
+  }, []);
 
-  const dashboardContext: DashboardContext = { inboxList, refreshInboxList };
+  const inboxListContext: InboxListContext = { inboxList, refreshInboxList };
 
   return (
     <>
@@ -117,7 +117,7 @@ function App() {
           </nav>
         </aside>
         <main className="dashboard-main">
-          <Outlet context={dashboardContext} />
+          <Outlet context={inboxListContext} />
         </main>
       </div>
     </>
@@ -125,7 +125,7 @@ function App() {
 }
 
 export function Dashboard() {
-  const { inboxList, refreshInboxList } = useOutletContext<DashboardContext>();
+  const { inboxList, refreshInboxList } = useOutletContext<InboxListContext>();
   const navigate = useNavigate();
   const createDialog = useRef<HTMLDialogElement>(null);
   const [inboxName, setInboxName] = useState('');

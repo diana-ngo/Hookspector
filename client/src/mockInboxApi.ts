@@ -1,4 +1,4 @@
-import type { Inbox, InboxApi, RequestDetail } from './inboxApi';
+import type { Inbox, InboxApi } from './inboxApi';
 import mockData from './mock-data.json';
 
 const inboxes: Inbox[] = [...mockData.bins];
@@ -41,11 +41,13 @@ export const mockInboxApi: InboxApi = {
     return Promise.resolve({ data });
   },
 
-  getRequest(inboxId, requestId): Promise<RequestDetail | null> {
-    if (!inboxes.some((inbox) => inbox.id === inboxId)) return Promise.resolve(null);
+  getRequest(inboxId, requestId) {
+    if (!inboxes.some((inbox) => inbox.id === inboxId)) {
+      return Promise.resolve({ error: { code: 'BIN_NOT_FOUND' } });
+    }
 
     const request = requestsByInboxId.get(inboxId)?.find(({ id }) => id === requestId);
-    if (!request) return Promise.resolve(null);
+    if (!request) return Promise.resolve({ error: { code: 'REQUEST_NOT_FOUND' } });
 
     const { bodyEncoding, headers, queryParameters } = request;
     if (bodyEncoding !== 'utf8' && bodyEncoding !== 'base64' && bodyEncoding !== null) {

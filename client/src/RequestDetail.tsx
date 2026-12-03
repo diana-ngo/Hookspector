@@ -1,4 +1,6 @@
-import { Link, useLoaderData } from 'react-router';
+import { useEffect } from 'react';
+import { Link, useLoaderData, useOutletContext, useParams } from 'react-router';
+import type { InboxListContext } from './App';
 import type { RequestDetail as CapturedRequest } from './inboxApi';
 import type { loadRequestDetail } from './inboxRoutes';
 import { formatRelativeTime, formatRequestBody, formatSize } from './requestFormatting';
@@ -138,15 +140,22 @@ function RequestBody({ body, bodyEncoding }: Pick<CapturedRequest, 'body' | 'bod
 }
 
 export default function RequestDetail() {
-  const { request, error, loadedAt } = useLoaderData<typeof loadRequestDetail>();
+  const { request, error, loadedAt, notFound } = useLoaderData<typeof loadRequestDetail>();
+  const { refreshInboxList } = useOutletContext<InboxListContext>();
+  const { inboxId } = useParams();
+  const inboxMissing = notFound === 'BIN_NOT_FOUND';
+
+  useEffect(() => {
+    if (inboxMissing) refreshInboxList();
+  }, [inboxMissing, inboxId, refreshInboxList]);
 
   return (
     <>
-      <Link className="inbox-back-link" to="..">
+      <Link className="inbox-back-link" to={inboxMissing ? '/' : '..'}>
         <span className="inbox-back-arrow" aria-hidden="true">
           ←
         </span>
-        Back to requests
+        {inboxMissing ? 'All inboxes' : 'Back to requests'}
       </Link>
       <h1>Request details</h1>
       {request ? (
@@ -169,7 +178,7 @@ export default function RequestDetail() {
           </div>
         </div>
       ) : (
-        <p role="status">{error ?? 'Request not found.'}</p>
+        <p role="status">{error ?? (inboxMissing ? 'Inbox not found' : 'Request not found')}</p>
       )}
     </>
   );

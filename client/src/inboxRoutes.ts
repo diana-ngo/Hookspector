@@ -29,11 +29,14 @@ export async function loadInbox({ params }: LoaderFunctionArgs) {
 
 export async function loadRequestDetail({ params }: LoaderFunctionArgs) {
   const { inboxId, requestId } = params;
-  if (!inboxId || !requestId) return { request: null };
+  if (!inboxId) return { request: null, notFound: 'BIN_NOT_FOUND' as const };
+  if (!requestId) return { request: null, notFound: 'REQUEST_NOT_FOUND' as const };
 
   try {
     const request = await mockInboxApi.getRequest(inboxId, requestId);
-    return request ? { request, loadedAt: Date.now() } : { request: null };
+    if ('error' in request) return { request: null, notFound: request.error.code };
+
+    return { request, loadedAt: Date.now() };
   } catch {
     return { request: null, error: 'Could not load this request.' };
   }
