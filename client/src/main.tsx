@@ -4,6 +4,7 @@ import { createBrowserRouter, RouterProvider } from 'react-router';
 import App, { Dashboard } from './App.tsx';
 import InboxDetail from './InboxDetail';
 import { loadInbox } from './inboxRoutes';
+import RequestDetail from './RequestDetail';
 
 const router = createBrowserRouter([
   {
@@ -12,7 +13,13 @@ const router = createBrowserRouter([
     hydrateFallbackElement: <p role="status">Loading inbox…</p>,
     children: [
       { index: true, Component: Dashboard },
-      { path: 'inboxes/:inboxId', Component: InboxDetail, loader: loadInbox },
+      {
+        path: 'inboxes/:inboxId',
+        children: [
+          { index: true, Component: InboxDetail, loader: loadInbox },
+          { path: 'requests/:requestId', Component: RequestDetail },
+        ],
+      },
     ],
   },
 ]);

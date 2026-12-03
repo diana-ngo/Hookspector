@@ -232,7 +232,52 @@ body {
 .inbox-requests-table thead th {
   position: sticky;
   top: 0;
+  z-index: 1;
   background: var(--panel-background);
+}
+
+.inbox-requests-table tbody tr {
+  position: relative;
+}
+
+.inbox-requests-table tbody tr:hover {
+  background: var(--divider-color);
+}
+
+.request-row-link::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.request-row-link:focus-visible::after {
+  outline: 2px solid var(--button-background);
+  outline-offset: -2px;
+}
+
+.request-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 20px;
+}
+
+.request-detail-column {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+}
+
+.request-detail-panel {
+  min-height: 96px;
+  padding: 16px 20px;
+  border: 1px solid var(--divider-color);
+  border-radius: 10px;
+  background: var(--panel-background);
+}
+
+.request-detail-panel h2 {
+  margin: 0;
+  font-size: 1.125rem;
 }
 
 .dashboard-header {
