@@ -1,7 +1,7 @@
 import { Link, useLoaderData } from 'react-router';
 import type { RequestDetail as CapturedRequest } from './inboxApi';
 import type { loadRequestDetail } from './inboxRoutes';
-import { formatRelativeTime, formatSize } from './requestFormatting';
+import { formatRelativeTime, formatRequestBody, formatSize } from './requestFormatting';
 
 const exactTime = new Intl.DateTimeFormat(undefined, {
   year: 'numeric',
@@ -117,6 +117,26 @@ function RequestFields({
   );
 }
 
+function RequestBody({ body, bodyEncoding }: Pick<CapturedRequest, 'body' | 'bodyEncoding'>) {
+  const text = formatRequestBody(body, bodyEncoding);
+
+  return (
+    <section className="request-detail-panel">
+      <h2>Body</h2>
+      {text === null ? (
+        <p className="request-body-note">No body</p>
+      ) : (
+        <>
+          {bodyEncoding === 'base64' && <p className="request-body-note">Encoding: base64</p>}
+          <pre className="request-body-text" tabIndex={0} aria-label="Captured request body">
+            {text}
+          </pre>
+        </>
+      )}
+    </section>
+  );
+}
+
 export default function RequestDetail() {
   const { request, error, loadedAt } = useLoaderData<typeof loadRequestDetail>();
 
@@ -145,9 +165,7 @@ export default function RequestDetail() {
               headingId="request-headers-title"
               fields={request.headers}
             />
-            <section className="request-detail-panel">
-              <h2>Body</h2>
-            </section>
+            <RequestBody body={request.body} bodyEncoding={request.bodyEncoding} />
           </div>
         </div>
       ) : (

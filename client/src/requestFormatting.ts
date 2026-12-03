@@ -1,3 +1,19 @@
+import type { RequestDetail } from './inboxApi';
+
+export function formatRequestBody(
+  body: RequestDetail['body'],
+  encoding: RequestDetail['bodyEncoding'],
+) {
+  if (body === null || encoding !== 'utf8') return body;
+
+  try {
+    const value: unknown = JSON.parse(body);
+    return JSON.stringify(value, null, 2);
+  } catch {
+    return body;
+  }
+}
+
 const bytesPerUnit = 1024;
 const sizeUnits = ['KB', 'MB', 'GB', 'TB'];
 
