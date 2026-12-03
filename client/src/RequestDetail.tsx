@@ -1,8 +1,124 @@
 import { Link, useLoaderData } from 'react-router';
+import type { RequestDetail as CapturedRequest } from './inboxApi';
 import type { loadRequestDetail } from './inboxRoutes';
+import { formatRelativeTime, formatSize } from './requestFormatting';
+
+const exactTime = new Intl.DateTimeFormat(undefined, {
+  year: 'numeric',
+  month: 'short',
+  day: 'numeric',
+  hour: 'numeric',
+  minute: '2-digit',
+  second: '2-digit',
+  timeZoneName: 'short',
+});
+const byteCount = new Intl.NumberFormat(undefined, {
+  style: 'unit',
+  unit: 'byte',
+  unitDisplay: 'long',
+});
+
+function RequestMetadata({ request, loadedAt }: { request: CapturedRequest; loadedAt: number }) {
+  return (
+    <section className="request-detail-panel">
+      <h2>Summary</h2>
+      <dl className="request-metadata">
+        <div>
+          <dt>Method</dt>
+          <dd>
+            <code>{request.method}</code>
+          </dd>
+        </div>
+        <div>
+          <dt>URL</dt>
+          <dd>
+            <code>{request.url}</code>
+          </dd>
+        </div>
+        {request.ip !== null && (
+          <div>
+            <dt>Source IP</dt>
+            <dd>
+              <code>{request.ip}</code>
+            </dd>
+          </div>
+        )}
+        {request.contentType !== null && (
+          <div>
+            <dt>Content type</dt>
+            <dd>
+              <code>{request.contentType}</code>
+            </dd>
+          </div>
+        )}
+        <div>
+          <dt>Size</dt>
+          <dd>
+            {formatSize(request.size)} ({byteCount.format(request.size)})
+          </dd>
+        </div>
+        <div>
+          <dt>Received</dt>
+          <dd>
+            {formatRelativeTime(request.timestamp, loadedAt)}
+            <br />
+            <time dateTime={request.timestamp}>
+              {exactTime.format(new Date(request.timestamp))}
+            </time>
+          </dd>
+        </div>
+      </dl>
+    </section>
+  );
+}
+
+function RequestFields({
+  heading,
+  headingId,
+  fields,
+}: {
+  heading: string;
+  headingId: string;
+  fields: Record<string, string | string[]>;
+}) {
+  const rows = Object.entries(fields).flatMap(([name, value]) => {
+    const values = Array.isArray(value) ? value : [value];
+    return values.map((entry, index) => ({ name, entry, index }));
+  });
+
+  return (
+    <section className="request-detail-panel">
+      <h2 id={headingId}>{heading}</h2>
+      {rows.length === 0 ? (
+        <p className="request-fields-empty">None</p>
+      ) : (
+        <table className="request-fields-table" aria-labelledby={headingId}>
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(({ name, entry, index }) => (
+              <tr key={`${name}:${index}`}>
+                <th scope="row">
+                  <code>{name}</code>
+                </th>
+                <td>
+                  <code>{entry}</code>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </section>
+  );
+}
 
 export default function RequestDetail() {
-  const { request, error } = useLoaderData<typeof loadRequestDetail>();
+  const { request, error, loadedAt } = useLoaderData<typeof loadRequestDetail>();
 
   return (
     <>
@@ -16,20 +132,19 @@ export default function RequestDetail() {
       {request ? (
         <div className="request-detail-grid">
           <div className="request-detail-column">
-            <section className="request-detail-panel">
-              <h2>Summary</h2>
-              <p>
-                <code>{request.method}</code> <code>{request.url}</code>
-              </p>
-            </section>
-            <section className="request-detail-panel">
-              <h2>Query parameters</h2>
-            </section>
+            <RequestMetadata request={request} loadedAt={loadedAt} />
+            <RequestFields
+              heading="Query parameters"
+              headingId="request-query-title"
+              fields={request.queryParameters}
+            />
           </div>
           <div className="request-detail-column">
-            <section className="request-detail-panel">
-              <h2>Headers</h2>
-            </section>
+            <RequestFields
+              heading="Headers"
+              headingId="request-headers-title"
+              fields={request.headers}
+            />
             <section className="request-detail-panel">
               <h2>Body</h2>
             </section>

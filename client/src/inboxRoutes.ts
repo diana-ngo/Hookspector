@@ -32,7 +32,8 @@ export async function loadRequestDetail({ params }: LoaderFunctionArgs) {
   if (!inboxId || !requestId) return { request: null };
 
   try {
-    return { request: await mockInboxApi.getRequest(inboxId, requestId) };
+    const request = await mockInboxApi.getRequest(inboxId, requestId);
+    return request ? { request, loadedAt: Date.now() } : { request: null };
   } catch {
     return { request: null, error: 'Could not load this request.' };
   }

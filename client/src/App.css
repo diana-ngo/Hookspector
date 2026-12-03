@@ -281,6 +281,50 @@ body {
   font-size: 1.125rem;
 }
 
+.request-metadata {
+  margin: 12px 0 0;
+}
+
+.request-metadata > div {
+  display: grid;
+  grid-template-columns: minmax(5rem, 1fr) minmax(0, 2fr);
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--divider-color);
+}
+
+.request-metadata dd {
+  margin: 0;
+}
+
+.request-metadata dt,
+.request-fields-table thead,
+.request-fields-empty {
+  color: var(--muted-text-color);
+}
+
+.request-fields-table {
+  width: 100%;
+  margin-top: 12px;
+  border-spacing: 0;
+  text-align: left;
+}
+
+.request-fields-table th,
+.request-fields-table td {
+  padding: 8px 12px 8px 0;
+  border-top: 1px solid var(--divider-color);
+  vertical-align: top;
+}
+
+.request-fields-table th[scope='row'] {
+  font-weight: 400;
+}
+
+.request-fields-empty {
+  margin: 12px 0 0;
+}
+
 .dashboard-header {
   display: flex;
   align-items: center;
