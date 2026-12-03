@@ -26,3 +26,14 @@ export async function loadInbox({ params }: LoaderFunctionArgs) {
     return { error: 'Could not load this inbox.' };
   }
 }
+
+export async function loadRequestDetail({ params }: LoaderFunctionArgs) {
+  const { inboxId, requestId } = params;
+  if (!inboxId || !requestId) return { request: null };
+
+  try {
+    return { request: await mockInboxApi.getRequest(inboxId, requestId) };
+  } catch {
+    return { request: null, error: 'Could not load this request.' };
+  }
+}

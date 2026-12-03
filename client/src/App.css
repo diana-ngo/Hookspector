@@ -273,6 +273,7 @@ body {
   border: 1px solid var(--divider-color);
   border-radius: 10px;
   background: var(--panel-background);
+  overflow-wrap: anywhere;
 }
 
 .request-detail-panel h2 {
