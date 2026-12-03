@@ -1,8 +1,8 @@
 import express from 'express';
 import type { RequestHandler } from 'express';
 import pg from 'pg';
-import { createBin, getBinById } from '../db/bins.ts';
-import { buildBinUrl } from '../utils/binUrl.ts';
+import { createBin, getBins, getBinById } from '../db/bins.ts';
+import { toBinResponse } from '../utils/binResponse.ts';
 
 const binRouter = express.Router();
 
@@ -20,12 +20,7 @@ const createBinHandler: RequestHandler<Record<string, never>, unknown, CreateBin
 
   try {
     const bin = await createBin(binName);
-
-    res.status(201).json({ 
-      id: bin.id, 
-      name: bin.name, 
-      url: buildBinUrl(bin.id), 
-      createdAt: bin.created_at });
+    res.status(201).json(toBinResponse(bin));
   } catch(error) {
     // Bin creation fails due to violation of unique bin name constraint
     if (error instanceof pg.DatabaseError && error.code === '23505') {
@@ -35,6 +30,17 @@ const createBinHandler: RequestHandler<Record<string, never>, unknown, CreateBin
 
     console.error('Failed to create bin', error);
     res.status(500).json({ message: 'Failed to create bin' });
+  }
+};
+
+const getBinsHandler: RequestHandler<Record<string, never>, unknown> = async (_req, res) => {
+  try {
+    const bins = await getBins();
+    const binResponses = bins.map(toBinResponse);
+    res.status(200).json({ data: binResponses });
+  } catch(error) {
+    console.error('Failed to get all bins', error);
+    res.status(500).json({ message: 'Failed to get all bins' });
   }
 };
 
@@ -49,12 +55,7 @@ const getBinDetailsHandler: RequestHandler<{ id: string }, unknown> = async (req
       return;
     }
 
-    res.status(200).json({ 
-      id: bin.id, 
-      name: bin.name, 
-      url: buildBinUrl(bin.id), 
-      createdAt: bin.created_at 
-    });
+    res.status(200).json(toBinResponse(bin));
   } catch(error) {
     // Malformed bin id was sent
     if (error instanceof pg.DatabaseError && error.code === '22P02') {
@@ -67,6 +68,7 @@ const getBinDetailsHandler: RequestHandler<{ id: string }, unknown> = async (req
   }
 };
 
+binRouter.get('/bins', getBinsHandler);
 binRouter.post('/bins', createBinHandler);
 binRouter.get('/bins/:id', getBinDetailsHandler);
 
