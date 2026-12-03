@@ -2,6 +2,7 @@ import express from 'express';
 import type { RequestHandler } from 'express';
 import pg from 'pg';
 import { createBin, getBins, getBinById } from '../db/bins.ts';
+import { binExists, listCapturedRequests } from '../store/captureStore.ts';
 import { toBinResponse } from '../utils/binResponse.ts';
 
 const binRouter = express.Router();
@@ -68,8 +69,29 @@ const getBinDetailsHandler: RequestHandler<{ id: string }, unknown> = async (req
   }
 };
 
+const binNotFound = { error: { code: 'BIN_NOT_FOUND' }, message: 'Bin not found' };
+
+const listCapturedRequestsHandler: RequestHandler<{ id: string }, unknown> = async (req, res) => {
+  const binId = req.params.id;
+
+  try {
+    // Unknown and malformed Bin IDs alike are 404; an empty Bin is 200 [].
+    if (!(await binExists(binId))) {
+      res.status(404).json(binNotFound);
+      return;
+    }
+
+    const data = await listCapturedRequests(binId);
+    res.status(200).json({ data });
+  } catch (error) {
+    console.error('Failed to list captured requests', error);
+    res.status(500).json({ message: 'Failed to list captured requests' });
+  }
+};
+
 binRouter.get('/bins', getBinsHandler);
 binRouter.post('/bins', createBinHandler);
 binRouter.get('/bins/:id', getBinDetailsHandler);
+binRouter.get('/bins/:id/requests', listCapturedRequestsHandler);
 
 export default binRouter;
