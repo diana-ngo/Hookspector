@@ -232,7 +232,118 @@ body {
 .inbox-requests-table thead th {
   position: sticky;
   top: 0;
+  z-index: 1;
   background: var(--panel-background);
+}
+
+.inbox-requests-table tbody tr {
+  position: relative;
+}
+
+.inbox-requests-table tbody tr:hover {
+  background: var(--divider-color);
+}
+
+.request-row-link::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.request-row-link:focus-visible::after {
+  outline: 2px solid var(--button-background);
+  outline-offset: -2px;
+}
+
+.request-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 20px;
+}
+
+.request-detail-column {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+}
+
+.request-detail-panel {
+  min-height: 96px;
+  padding: 16px 20px;
+  border: 1px solid var(--divider-color);
+  border-radius: 10px;
+  background: var(--panel-background);
+  overflow-wrap: anywhere;
+}
+
+.request-detail-panel h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.request-metadata {
+  margin: 12px 0 0;
+}
+
+.request-metadata > div {
+  display: grid;
+  grid-template-columns: minmax(5rem, 1fr) minmax(0, 2fr);
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--divider-color);
+}
+
+.request-metadata dd {
+  margin: 0;
+}
+
+.request-metadata dt,
+.request-fields-table thead,
+.request-fields-empty {
+  color: var(--muted-text-color);
+}
+
+.request-fields-table {
+  width: 100%;
+  margin-top: 12px;
+  border-spacing: 0;
+  text-align: left;
+}
+
+.request-fields-table th,
+.request-fields-table td {
+  padding: 8px 12px 8px 0;
+  border-top: 1px solid var(--divider-color);
+  vertical-align: top;
+}
+
+.request-fields-table th[scope='row'] {
+  font-weight: 400;
+}
+
+.request-fields-empty {
+  margin: 12px 0 0;
+}
+
+.request-body-note {
+  margin: 12px 0 0;
+  color: var(--muted-text-color);
+}
+
+.request-body-text {
+  max-height: min(24rem, 50vh);
+  overflow: auto;
+  overflow-wrap: normal;
+  margin: 12px 0 0;
+  padding: 12px;
+  border: 1px solid var(--divider-color);
+  border-radius: 8px;
+  background: var(--page-background);
+}
+
+.request-body-text:focus-visible {
+  outline: 2px solid var(--button-background);
+  outline-offset: 2px;
 }
 
 .dashboard-header {

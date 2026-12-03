@@ -21,7 +21,20 @@
         "path": "/capture/a3f927",
         "contentType": "application/json",
         "size": 29,
-        "timestamp": "2026-11-23T22:02:00Z"
+        "timestamp": "2026-11-23T22:02:00Z",
+        "url": "https://hookspector.example/capture/a3f927?source=webhook&tag=payments&tag=test",
+        "ip": "192.0.2.1",
+        "headers": {
+          "Content-Type": "application/json",
+          "Content-Length": "29",
+          "X-Tag": ["payments", "test"]
+        },
+        "queryParameters": {
+          "source": "webhook",
+          "tag": ["payments", "test"]
+        },
+        "body": "{\"event\":\"payment.completed\"}",
+        "bodyEncoding": "utf8"
       },
       {
         "id": "req_789",
@@ -29,7 +42,15 @@
         "path": "/capture/a3f927",
         "contentType": null,
         "size": 0,
-        "timestamp": "2026-11-23T22:01:00Z"
+        "timestamp": "2026-11-23T22:01:00Z",
+        "url": "https://hookspector.example/capture/a3f927",
+        "ip": null,
+        "headers": {
+          "Accept": "*/*"
+        },
+        "queryParameters": {},
+        "body": null,
+        "bodyEncoding": null
       }
     ],
     "b61d40": []

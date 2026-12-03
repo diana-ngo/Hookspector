@@ -153,7 +153,15 @@ function InboxRequests({
             <tbody>
               {history.data.map((request) => (
                 <tr key={request.id} title={request.timestamp}>
-                  <td>{request.method}</td>
+                  <td>
+                    <Link
+                      className="request-row-link"
+                      to={`requests/${encodeURIComponent(request.id)}`}
+                      aria-label={`View ${request.method} request ${request.id}`}
+                    >
+                      {request.method}
+                    </Link>
+                  </td>
                   <td>{request.contentType ?? '—'}</td>
                   <td>{formatSize(request.size)}</td>
                   <td>
