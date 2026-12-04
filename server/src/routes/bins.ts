@@ -3,9 +3,11 @@ import type { RequestHandler } from 'express';
 import pg from 'pg';
 import { createBin, getBins, getBinById } from '../db/bins.ts';
 import { binExists, getCapturedRequest, listCapturedRequests } from '../store/captureStore.ts';
+import { addConnection, removeConnection } from '../realtime/connectionRegistry.ts';
 import { toBinResponse } from '../utils/binResponse.ts';
 
 const binRouter = express.Router();
+const HEARTBEAT_INTERVAL_MS = 15000;
 
 // What the client *might* send. `unknown` because nothing is validated yet;
 // `| undefined` because there's no body at all without a JSON Content-Type.
@@ -69,6 +71,50 @@ const getBinDetailsHandler: RequestHandler<{ id: string }, unknown> = async (req
   }
 };
 
+const getBinEventsHandler: RequestHandler<{ id: string }, unknown> = async (req, res) => {
+  const id = req.params.id;
+
+  try {
+    // if bin doesn't exist, return a 404
+    if (!(await binExists(id))) {
+      res.status(404).json(binNotFound);
+      return;
+    }
+  } catch (error) {
+    console.error('Failed to get bin events', error);
+    res.status(500).json({ message: 'Failed to get bin events' });
+    return;
+  }
+
+  // configure response headers
+  res.set({
+    'Content-Type': 'text/event-stream',
+    'Cache-Control': 'no-cache',
+    'Connection': 'keep-alive',
+  });
+
+  // send headers immediately
+  res.flushHeaders();
+
+  // send first event
+  const payload = JSON.stringify({ binId: id });
+  res.write(`event: connected\ndata: ${payload}\n\n`);
+
+  // register response object
+  addConnection(id, res);
+
+  // start heartbeat (message the server sends, on a timer, to show the connection is still alive)
+  const heartbeat = setInterval(() => {
+    res.write(':heartbeat\n');
+  }, HEARTBEAT_INTERVAL_MS);
+
+  // on connection close, clear heartbeat and unregister response object
+  res.on('close', () => {
+    clearInterval(heartbeat);
+    removeConnection(id, res);
+  });
+};
+
 const binNotFound = { error: { code: 'BIN_NOT_FOUND' }, message: 'Bin not found' };
 
 const listCapturedRequestsHandler: RequestHandler<{ id: string }, unknown> = async (req, res) => {
@@ -117,6 +163,7 @@ const getCapturedRequestHandler: RequestHandler<CapturedRequestParams, unknown> 
 binRouter.get('/bins', getBinsHandler);
 binRouter.post('/bins', createBinHandler);
 binRouter.get('/bins/:id', getBinDetailsHandler);
+binRouter.get('/bins/:id/events', getBinEventsHandler);
 binRouter.get('/bins/:id/requests', listCapturedRequestsHandler);
 binRouter.get('/bins/:binId/requests/:requestId', getCapturedRequestHandler);
 
