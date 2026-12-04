@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLoaderData } from 'react-router';
 import { inboxLabel } from './inboxLabel';
 import { loadRequestHistory, type loadInbox } from './inboxRoutes';
@@ -64,6 +64,7 @@ function InboxRequests({
   initialHistory: RequestHistory | undefined;
   historyError: string | undefined;
 }) {
+  const reloadInFlight = useRef(false);
   const [refreshedHistory, setRefreshedHistory] = useState<RequestHistory>();
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [refreshFailed, setRefreshFailed] = useState(false);
@@ -71,8 +72,9 @@ function InboxRequests({
   const requestCount = history?.data.length;
 
   async function reloadHistory() {
-    if (isRefreshing) return;
+    if (reloadInFlight.current) return;
 
+    reloadInFlight.current = true;
     setIsRefreshing(true);
     try {
       const updated = await loadRequestHistory(inboxId);
@@ -81,6 +83,7 @@ function InboxRequests({
     } catch {
       setRefreshFailed(true);
     } finally {
+      reloadInFlight.current = false;
       setIsRefreshing(false);
     }
   }
