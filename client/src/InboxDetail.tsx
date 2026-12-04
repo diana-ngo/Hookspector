@@ -65,6 +65,7 @@ function InboxRequests({
   historyError: string | undefined;
 }) {
   const reloadInFlight = useRef(false);
+  const reloadPending = useRef(false);
   const [refreshedHistory, setRefreshedHistory] = useState<RequestHistory>();
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [refreshFailed, setRefreshFailed] = useState(false);
@@ -72,16 +73,24 @@ function InboxRequests({
   const requestCount = history?.data.length;
 
   async function reloadHistory() {
-    if (reloadInFlight.current) return;
+    if (reloadInFlight.current) {
+      reloadPending.current = true;
+      return;
+    }
 
     reloadInFlight.current = true;
     setIsRefreshing(true);
     try {
-      const updated = await loadRequestHistory(inboxId);
-      if (updated) setRefreshedHistory(updated);
-      setRefreshFailed(updated === null);
-    } catch {
-      setRefreshFailed(true);
+      do {
+        reloadPending.current = false;
+        try {
+          const updated = await loadRequestHistory(inboxId);
+          if (updated) setRefreshedHistory(updated);
+          setRefreshFailed(updated === null);
+        } catch {
+          setRefreshFailed(true);
+        }
+      } while (reloadPending.current);
     } finally {
       reloadInFlight.current = false;
       setIsRefreshing(false);
