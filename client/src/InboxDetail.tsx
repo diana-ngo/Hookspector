@@ -70,7 +70,7 @@ function InboxRequests({
   const history = refreshedHistory ?? initialHistory;
   const requestCount = history?.data.length;
 
-  async function refreshHistory() {
+  async function reloadHistory() {
     if (isRefreshing) return;
 
     setIsRefreshing(true);
@@ -108,7 +108,7 @@ function InboxRequests({
               className="secondary-button"
               type="button"
               disabled={isRefreshing}
-              onClick={() => void refreshHistory()}
+              onClick={() => void reloadHistory()}
             >
               {isRefreshing ? 'Refreshing…' : 'Refresh'}
             </button>
@@ -129,7 +129,7 @@ function InboxRequests({
             className="secondary-button"
             type="button"
             disabled={isRefreshing}
-            onClick={() => void refreshHistory()}
+            onClick={() => void reloadHistory()}
           >
             {isRefreshing ? 'Retrying…' : 'Retry'}
           </button>
