@@ -1,6 +1,12 @@
 import express from 'express';
 import type { ErrorRequestHandler, RequestHandler } from 'express';
-import { binExists, saveCapturedRequest } from '../store/captureStore.ts';
+import { broadcastCapturedRequest } from '../realtime/broadcast.ts';
+import {
+  binExists,
+  saveCapturedRequest,
+  summarizeCapturedRequest,
+} from '../store/captureStore.ts';
+import type { CapturedRequest } from '../store/captureStore.ts';
 
 const MAX_BODY_SIZE = '1mb';
 
@@ -41,9 +47,10 @@ const toHeaderPairs = (rawHeaders: string[]): [string, string][] => {
 
 const capture: RequestHandler<CaptureParams> = async (req, res) => {
   const body = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+  let captured: CapturedRequest;
 
   try {
-    const captured = await saveCapturedRequest({
+    captured = await saveCapturedRequest({
       binId: req.params.id,
       method: req.method,
       headers: toHeaderPairs(req.rawHeaders),
@@ -60,6 +67,15 @@ const capture: RequestHandler<CaptureParams> = async (req, res) => {
   } catch (error) {
     console.error('Failed to capture request', error);
     res.status(500).json({ message: 'Failed to capture request' });
+    return;
+  }
+
+  // Only after MongoDB acknowledged the write and the sender has its reply;
+  // a push failure must never affect the sender's response.
+  try {
+    broadcastCapturedRequest(captured.binId, summarizeCapturedRequest(captured));
+  } catch (error) {
+    console.error('Failed to push Captured Request to live streams', error);
   }
 };
 
