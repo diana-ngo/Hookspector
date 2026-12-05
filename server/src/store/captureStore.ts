@@ -88,6 +88,20 @@ const toSummary = (doc: SummarySource): CapturedRequestSummary => ({
   timestamp: doc.receivedAt.toISOString(),
 });
 
+// Same shape as a list item, built from a just-saved Captured Request so the
+// live stream and the list endpoint can't drift apart.
+export const summarizeCapturedRequest = (
+  captured: CapturedRequest,
+): CapturedRequestSummary =>
+  toSummary({
+    _id: captured.id,
+    binId: captured.binId,
+    method: captured.method,
+    headers: captured.headers.map(([name, value]) => ({ name, value })),
+    bodySize: captured.bodySize,
+    receivedAt: captured.receivedAt,
+  });
+
 // Newest first, ID as tiebreak. Bodies are not loaded for the list.
 export const listCapturedRequests = async (
   binId: string,
