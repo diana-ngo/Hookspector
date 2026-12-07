@@ -100,7 +100,17 @@ function InboxRequests({
 
   useEffect(() => {
     const stream = openInboxEventStream(inboxId);
-    return () => stream?.close();
+    if (!stream) return;
+
+    function handleCapturedRequest() {
+      void reloadHistory();
+    }
+
+    stream.addEventListener('captured-request', handleCapturedRequest);
+    return () => {
+      stream.removeEventListener('captured-request', handleCapturedRequest);
+      stream.close();
+    };
   }, [inboxId, reloadHistory]);
 
   return (
