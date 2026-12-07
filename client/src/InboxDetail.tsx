@@ -102,13 +102,15 @@ function InboxRequests({
     const stream = openInboxEventStream(inboxId);
     if (!stream) return;
 
-    function handleCapturedRequest() {
+    function handleHistoryUpdate() {
       void reloadHistory();
     }
 
-    stream.addEventListener('captured-request', handleCapturedRequest);
+    stream.addEventListener('connected', handleHistoryUpdate);
+    stream.addEventListener('captured-request', handleHistoryUpdate);
     return () => {
-      stream.removeEventListener('captured-request', handleCapturedRequest);
+      stream.removeEventListener('connected', handleHistoryUpdate);
+      stream.removeEventListener('captured-request', handleHistoryUpdate);
       stream.close();
     };
   }, [inboxId, reloadHistory]);
