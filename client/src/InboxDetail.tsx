@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLoaderData } from 'react-router';
 import { openInboxEventStream } from './configuredInboxApi';
 import { inboxLabel } from './inboxLabel';
@@ -73,12 +73,7 @@ function InboxRequests({
   const history = refreshedHistory ?? initialHistory;
   const requestCount = history?.data.length;
 
-  useEffect(() => {
-    const stream = openInboxEventStream(inboxId);
-    return () => stream?.close();
-  }, [inboxId]);
-
-  async function reloadHistory() {
+  const reloadHistory = useCallback(async () => {
     if (reloadInFlight.current) {
       reloadPending.current = true;
       return;
@@ -101,7 +96,12 @@ function InboxRequests({
       reloadInFlight.current = false;
       setIsRefreshing(false);
     }
-  }
+  }, [inboxId]);
+
+  useEffect(() => {
+    const stream = openInboxEventStream(inboxId);
+    return () => stream?.close();
+  }, [inboxId, reloadHistory]);
 
   return (
     <section className="inbox-requests" aria-labelledby="inbox-requests-title">
