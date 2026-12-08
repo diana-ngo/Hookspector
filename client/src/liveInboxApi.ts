@@ -13,6 +13,10 @@ function binPath(id: string) {
   return `/api/bins/${encodeURIComponent(id)}`;
 }
 
+export function openLiveInboxEventStream(inboxId: string) {
+  return new EventSource(new URL(`${binPath(inboxId)}/events`, apiBaseUrl));
+}
+
 function fetchApi(path: string, init?: RequestInit) {
   return fetch(new URL(path, apiBaseUrl), init);
 }

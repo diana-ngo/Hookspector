@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLoaderData } from 'react-router';
+import { openInboxEventStream } from './configuredInboxApi';
 import { inboxLabel } from './inboxLabel';
 import { loadRequestHistory, type loadInbox } from './inboxRoutes';
 import { formatRelativeTime, formatSize } from './requestFormatting';
@@ -64,26 +65,55 @@ function InboxRequests({
   initialHistory: RequestHistory | undefined;
   historyError: string | undefined;
 }) {
+  const reloadInFlight = useRef(false);
+  const reloadPending = useRef(false);
   const [refreshedHistory, setRefreshedHistory] = useState<RequestHistory>();
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [refreshFailed, setRefreshFailed] = useState(false);
   const history = refreshedHistory ?? initialHistory;
   const requestCount = history?.data.length;
 
-  async function refreshHistory() {
-    if (isRefreshing) return;
+  const reloadHistory = useCallback(async () => {
+    if (reloadInFlight.current) {
+      reloadPending.current = true;
+      return;
+    }
 
+    reloadInFlight.current = true;
     setIsRefreshing(true);
     try {
-      const updated = await loadRequestHistory(inboxId);
-      if (updated) setRefreshedHistory(updated);
-      setRefreshFailed(updated === null);
-    } catch {
-      setRefreshFailed(true);
+      do {
+        reloadPending.current = false;
+        try {
+          const updated = await loadRequestHistory(inboxId);
+          if (updated) setRefreshedHistory(updated);
+          setRefreshFailed(updated === null);
+        } catch {
+          setRefreshFailed(true);
+        }
+      } while (reloadPending.current);
     } finally {
+      reloadInFlight.current = false;
       setIsRefreshing(false);
     }
-  }
+  }, [inboxId]);
+
+  useEffect(() => {
+    const stream = openInboxEventStream(inboxId);
+    if (!stream) return;
+
+    function handleHistoryUpdate() {
+      void reloadHistory();
+    }
+
+    stream.addEventListener('connected', handleHistoryUpdate);
+    stream.addEventListener('captured-request', handleHistoryUpdate);
+    return () => {
+      stream.removeEventListener('connected', handleHistoryUpdate);
+      stream.removeEventListener('captured-request', handleHistoryUpdate);
+      stream.close();
+    };
+  }, [inboxId, reloadHistory]);
 
   return (
     <section className="inbox-requests" aria-labelledby="inbox-requests-title">
@@ -108,7 +138,7 @@ function InboxRequests({
               className="secondary-button"
               type="button"
               disabled={isRefreshing}
-              onClick={() => void refreshHistory()}
+              onClick={() => void reloadHistory()}
             >
               {isRefreshing ? 'Refreshing…' : 'Refresh'}
             </button>
@@ -129,7 +159,7 @@ function InboxRequests({
             className="secondary-button"
             type="button"
             disabled={isRefreshing}
-            onClick={() => void refreshHistory()}
+            onClick={() => void reloadHistory()}
           >
             {isRefreshing ? 'Retrying…' : 'Retry'}
           </button>

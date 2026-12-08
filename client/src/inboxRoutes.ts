@@ -7,7 +7,6 @@ export async function loadRequestHistory(inboxId: string) {
 }
 
 export async function loadInbox({ params }: LoaderFunctionArgs) {
-  console.log('hi');
   const inboxId = params.inboxId;
   if (!inboxId) return { inbox: null };
 
