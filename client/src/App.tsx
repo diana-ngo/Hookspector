@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useNavigate, useOutletContext } from 'react-rout
 import { inboxApi } from './configuredInboxApi';
 import { InboxNameConflictError, type Inbox } from './inboxApi';
 import { inboxLabel } from './inboxLabel';
+import Logo from './Logo';
 import './App.css';
 
 type InboxList =
@@ -25,7 +26,10 @@ function SidebarInboxList({ inboxList }: { inboxList: InboxList }) {
     <ul className="inbox-list" role="list">
       {inboxList.inboxes.map((inbox) => (
         <li key={inbox.id}>
-          <NavLink to={inboxPath(inbox.id)}>{inboxLabel(inbox)}</NavLink>
+          <NavLink to={inboxPath(inbox.id)}>
+            <Logo variant="mark" />
+            <span>{inboxLabel(inbox)}</span>
+          </NavLink>
         </li>
       ))}
     </ul>
@@ -49,7 +53,12 @@ function DashboardInboxList({ inboxList, refreshInboxList }: InboxListContext) {
   }
 
   if (inboxList.inboxes.length === 0) {
-    return <p className="dashboard-empty">No inboxes yet</p>;
+    return (
+      <div className="dashboard-empty">
+        <Logo variant="tile" size={44} />
+        <p>No inboxes yet</p>
+      </div>
+    );
   }
 
   return (
@@ -105,7 +114,10 @@ function App() {
 
   return (
     <>
-      <header className="app-header">Hookspector</header>
+      <header className="app-header">
+        <Logo variant="tile" size={36} />
+        Hookspector
+      </header>
       <div className="dashboard-layout">
         <aside className="inbox-sidebar">
           <nav aria-label="Inboxes">
