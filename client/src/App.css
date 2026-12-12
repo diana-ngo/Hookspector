@@ -25,11 +25,23 @@ body {
 }
 
 .app-header {
-  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 20px;
   border-bottom: 1px solid var(--divider-color);
   background: var(--sidebar-background);
   font-size: 1.125rem;
   font-weight: 700;
+}
+
+.logo-tile {
+  border-radius: 22%;
+}
+
+.logo-mark {
+  flex-shrink: 0;
+  margin-block-start: calc((1lh - 12px) / 2);
 }
 
 .dashboard-layout {
@@ -80,6 +92,12 @@ body {
   color: inherit;
   text-decoration: none;
   overflow-wrap: anywhere;
+}
+
+.inbox-list a {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
 }
 
 .inbox-sidebar a:hover {
@@ -205,6 +223,7 @@ body {
   box-sizing: border-box;
   display: grid;
   place-content: center;
+  justify-items: center;
   gap: 8px;
   min-height: 184px;
   padding: 24px;
@@ -479,7 +498,9 @@ body {
 
 .dashboard-empty {
   display: grid;
-  place-items: center;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
   min-height: 240px;
   margin: 28px 0 0;
   padding: 24px;
@@ -488,4 +509,9 @@ body {
   background: var(--panel-background);
   font-size: 1.125rem;
   font-weight: 600;
+  text-align: center;
+}
+
+.dashboard-empty p {
+  margin: 0;
 }

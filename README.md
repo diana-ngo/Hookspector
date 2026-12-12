@@ -4,9 +4,9 @@ Hookspector is a web service that lets you create unique webhook endpoints (Bins
 
 ## Preview
 
-<img src="assets/all_inboxes.png" alt="All inboxes" width="32%"/> <img src="assets/create_inbox.png" alt="Create an inbox" width="32%"/> <img src="assets/empty_inbox.png" alt="New inbox with its endpoint URL" width="32%"/>
+<img src="assets/all_inboxes.png" alt="All inboxes" width="49%" align="top"/> <img src="assets/create_inbox.png" alt="Create an inbox" width="49%" align="top"/>
 
-<img src="assets/inbox_with_request.png" alt="Inbox with a captured request" width="49%"/> <img src="assets/request_detail.png" alt="Request details" width="49%"/>
+<img src="assets/inbox_with_request.png" alt="Inbox with a captured request" width="49%" align="top"/> <img src="assets/request_detail.png" alt="Request details" width="49%" align="top"/>
 
 ## Features
 

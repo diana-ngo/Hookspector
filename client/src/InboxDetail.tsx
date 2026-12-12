@@ -3,6 +3,7 @@ import { Link, useLoaderData } from 'react-router';
 import { openInboxEventStream } from './configuredInboxApi';
 import { inboxLabel } from './inboxLabel';
 import { loadRequestHistory, type loadInbox } from './inboxRoutes';
+import Logo from './Logo';
 import { formatRelativeTime, formatSize } from './requestFormatting';
 
 function InboxEndpoint({ url }: { url: string }) {
@@ -206,6 +207,7 @@ function InboxRequests({
         </div>
       ) : (
         <div className="inbox-requests-empty">
+          <Logo variant="tile" size={44} />
           <p>
             <strong>No requests yet</strong>
           </p>
